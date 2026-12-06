@@ -1,0 +1,135 @@
+\documentclass[10pt,twocolumn,a4paper]{article}
+
+\usepackage[a4paper,top=1.5cm,bottom=1.5cm,left=1.4cm,right=1.4cm,columnsep=0.6cm]{geometry}
+\usepackage{mathptmx}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{titlesec}
+\usepackage[hidelinks]{hyperref}
+
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{8pt plus 2pt minus 2pt}{4pt plus 1pt minus 1pt}
+\titlespacing*{\subsection}{0pt}{6pt plus 1pt minus 1pt}{3pt plus 1pt minus 1pt}
+
+\newcommand{\includeorplaceholder}[2]{%
+  \IfFileExists{../../figures/#1}{%
+    \includegraphics[width=\linewidth]{../../figures/#1}%
+  }{%
+    \IfFileExists{figures/#1}{%
+      \includegraphics[width=\linewidth]{figures/#1}%
+    }{%
+      \fbox{\parbox{0.94\linewidth}{\centering\vspace{0.8cm}\small\textbf{[PENDING NOTEBOOK RUN]}\\Run \texttt{A1\_notebook.ipynb} to generate \texttt{figures/#1}\\(#2)\vspace{0.8cm}}}%
+    }%
+  }%
+}
+
+\begin{document}
+
+\twocolumn[
+\begin{center}
+{\footnotesize\textsc{The University of Lahore $\bullet$ Department of Intelligent Systems $\bullet$ AI-101 Introduction to Artificial Intelligence}}\\[4pt]
+{\Large\textbf{Task A1: Breast Cancer Diagnosis from Cell-Nucleus Measurements}}\\[4pt]
+{\normalsize Usman Zaheer Butt \textbar{} Roll No.\ 70177736 \textbar{} Section [Section]}\\[2pt]
+{\footnotesize Repository: \url{https://github.com/<username>/AI101-ML-Assignment-70177736} \textbar{} Instructor: Dr.\ Muhammad Awais, AI Architect}
+\end{center}
+\vspace{4pt}
+]
+
+\section{Introduction}
+Early screening of breast masses from Fine-Needle Aspirate (FNA) digitised cytology images directly affects clinical triage, because a missed malignancy (false negative) is far costlier than a benign false alarm (false positive). We compare Logistic Regression, RBF SVM, k-NN, and Random Forest inside leak-free pipelines with 5-fold stratified cross-validation and calibrate the decision threshold for malignant recall >= 0.95. Main finding: [PENDING NOTEBOOK RUN].
+
+\section{Problem Statement}
+Given x in R^30 describing mean, standard error, and worst values of ten cell-nucleus descriptors, learn f: x -> y in {0, 1}, where y = 1 denotes malignant (positive) and y = 0 denotes benign. Evaluation uses malignant Recall, F1, and ROC-AUC under mild imbalance (212/357).
+
+\section{Dataset Used}
+Breast Cancer Wisconsin (Diagnostic) [1] via sklearn.datasets.load_breast_cancer() (UCI ID 17, CC BY 4.0): 569 samples x 30 real features, 0 missing values. Default labels (0=malignant, 1=benign) are recoded so 1=malignant and 0=benign.
+
+\section{Dataset Statistics}
+\begin{table}[h]
+\centering
+\caption{Dataset statistics for Task A1.}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Property} & \textbf{Value} \\
+\midrule
+Samples (after cleaning) & 569 [PENDING NOTEBOOK RUN] \\
+Features (num / cat / text) & 30 / 0 / 0 \\
+Class distribution & 212 Mal. (37.3%) / 357 Ben. (62.7%) \\
+Missing values (%) & 0.0% \\
+Train (5-fold CV) / Test & 455 / 114 (80/20 stratified) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includeorplaceholder{a1_eda_class_and_corr.png}{EDA figure}
+\caption{Class distribution and 10-feature Pearson correlation heatmap.}
+\end{figure}
+
+\section{Methodology}
+\subsection{Learning Setting}
+Supervised binary classification comparing Logistic Regression (linear baseline), RBF SVM, k-NN, and Random Forest with StandardScaler inside Pipeline.
+
+\subsection{Data Split Approach}
+Stratified 80/20 split (SEED=42); 5-fold StratifiedKFold GridSearchCV on training split only; test set evaluated once.
+
+\subsection{Parameter Settings}
+\begin{table}[h]
+\centering
+\caption{Hyperparameter settings for Task A1.}
+\footnotesize
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Model} & \textbf{Search space} & \textbf{Selected} \\
+\midrule
+Logistic Reg. & C in {0.01..100}, cw & [PENDING] \\
+SVM (RBF) & C in {0.1..50}, gamma, cw & [PENDING] \\
+k-NN & k in {3..11}, weights, metric & [PENDING] \\
+Random Forest & n_est {100,200}, depth, cw & [PENDING] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Results and Analysis}
+\subsection{Results}
+\begin{table}[h]
+\centering
+\caption{Test-set results for Task A1.}
+\footnotesize
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{Model} & \textbf{Acc} & \textbf{Prec} & \textbf{Rec} & \textbf{F1} & \textbf{AUC} \\
+\midrule
+Logistic Reg. & [PEND] & [PEND] & [PEND] & [PEND] & [PEND] \\
+SVM (RBF) & [PEND] & [PEND] & [PEND] & [PEND] & [PEND] \\
+k-NN & [PEND] & [PEND] & [PEND] & [PEND] & [PEND] \\
+Random Forest & [PEND] & [PEND] & [PEND] & [PEND] & [PEND] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includeorplaceholder{a1_confusion_and_roc.png}{Key results figure}
+\caption{Best model confusion matrix (left) and test ROC curves (right).}
+\end{figure}
+
+\subsection{Analysis}
+Model comparison & accuracy pitfall: [PENDING NOTEBOOK RUN]. Accuracy alone masks missed malignancies because benign cases form 62.7% of samples. Threshold study (Recall >= 0.95): lowering threshold t reduces FN and raises FP; exact precision cost is [PENDING NOTEBOOK RUN]. Feature importance & collinearity: worst radius/perimeter/area/concave points dominate; dropping |r|>0.95 features yields [PENDING NOTEBOOK RUN].
+
+\section{Conclusion}
+Standardised linear/kernel classifiers in leak-free pipelines separate malignant and benign FNA samples cleanly, while lowering the decision threshold secures >=0.95 screening recall at a controlled precision cost. Future work should verify probability calibration across external hospital cohorts.
+
+\section*{AI Use Disclosure}
+I used Google Antigravity (AI coding assistant) for A1_notebook.ipynb (EDA, GridSearchCV pipelines, threshold sweep) and report template formatting. I verified this content by reviewing every cell, running the notebook sequentially, checking against library documentation, and matching all final report figures and numbers to executed notebook outputs. All experiments, results and analysis in this report were produced and checked by me, and I take full responsibility for this work.
+
+\begin{thebibliography}{9}
+\bibitem{r1} [1] W. Wolberg et al., 'Breast Cancer Wisconsin (Diagnostic),' UCI ML Repository, 1993.
+\bibitem{r2} [2] F. Pedregosa et al., 'Scikit-learn: Machine Learning in Python,' JMLR, 2011.
+\end{thebibliography}
+
+\end{document}

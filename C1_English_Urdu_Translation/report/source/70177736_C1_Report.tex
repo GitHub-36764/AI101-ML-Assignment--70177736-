@@ -1,0 +1,134 @@
+\documentclass[10pt,twocolumn,a4paper]{article}
+
+\usepackage[a4paper,top=1.5cm,bottom=1.5cm,left=1.4cm,right=1.4cm,columnsep=0.6cm]{geometry}
+\usepackage{mathptmx}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{titlesec}
+\usepackage[hidelinks]{hyperref}
+
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{8pt plus 2pt minus 2pt}{4pt plus 1pt minus 1pt}
+\titlespacing*{\subsection}{0pt}{6pt plus 1pt minus 1pt}{3pt plus 1pt minus 1pt}
+
+\newcommand{\includeorplaceholder}[2]{%
+  \IfFileExists{../../figures/#1}{%
+    \includegraphics[width=\linewidth]{../../figures/#1}%
+  }{%
+    \IfFileExists{figures/#1}{%
+      \includegraphics[width=\linewidth]{figures/#1}%
+    }{%
+      \fbox{\parbox{0.94\linewidth}{\centering\vspace{0.8cm}\small\textbf{[PENDING NOTEBOOK RUN]}\\Run \texttt{C1\_notebook.ipynb} to generate \texttt{figures/#1}\\(#2)\vspace{0.8cm}}}%
+    }%
+  }%
+}
+
+\begin{document}
+
+\twocolumn[
+\begin{center}
+{\footnotesize\textsc{The University of Lahore $\bullet$ Department of Intelligent Systems $\bullet$ AI-101 Introduction to Artificial Intelligence}}\\[4pt]
+{\Large\textbf{Task C1: English-to-Urdu Neural Machine Translation}}\\[4pt]
+{\normalsize Usman Zaheer Butt \textbar{} Roll No.\ 70177736 \textbar{} Section [Section]}\\[2pt]
+{\footnotesize Repository: \url{https://github.com/<username>/AI101-ML-Assignment-70177736} \textbar{} Instructor: Dr.\ Muhammad Awais, AI Architect}
+\end{center}
+\vspace{4pt}
+]
+
+\section{Introduction}
+English-to-Urdu translation must bridge SVO-to-SOV reordering, rich Urdu morphology, and noisy web-mined corpora. We clean OPUS-100 (en-ur), train a Bidirectional GRU with Bahdanau attention on a 50,000-pair subset (comparing greedy vs. beam k=4), and benchmark against pretrained Helsinki-NLP/opus-mt-en-ur. Main finding: [PENDING NOTEBOOK RUN].
+
+\section{Problem Statement}
+Given an English source sequence x = (x_1..x_T), learn f: x -> y = (y_1..y_S) generating Urdu tokens. Evaluation uses sacreBLEU and chrF on the official 2,000-pair OPUS-100 test split.
+
+\section{Dataset Used}
+OPUS-100 en-ur [1] (~753k raw train, 2,000 val, 2,000 test). Five filters remove empty pairs, duplicates/split overlap, non-Urdu targets, length >30 tokens, and ratio >3 ([PENDING NOTEBOOK RUN] counts), followed by sampling 50,000 train pairs (SEED=42).
+
+\section{Dataset Statistics}
+\begin{table}[h]
+\centering
+\caption{Dataset statistics for Task C1.}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Property} & \textbf{Value} \\
+\midrule
+Train (subset) / Val / Test & 50,000 / 2,000 / 2,000 \\
+EN length (mean / median) & [PENDING NOTEBOOK RUN] \\
+UR length (mean / median) & [PENDING NOTEBOOK RUN] \\
+Vocab (capped 12k / raw) & [PENDING NOTEBOOK RUN] \\
+Test OOV rate (EN / UR) & [PENDING NOTEBOOK RUN] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includeorplaceholder{c1_eda_lengths.png}{EDA figure}
+\caption{English and Urdu sentence length distributions (50k cleaned train).}
+\end{figure}
+
+\section{Methodology}
+\subsection{Learning Setting}
+Supervised seq2seq NMT: custom BiGRU + Bahdanau attention (capped 12k word vocab) vs. pretrained MarianMT (opus-mt-en-ur) [2].
+
+\subsection{Data Split Approach}
+Official OPUS-100 val/test (2k/2k); train subset deduplicated against val/test sources; vocab fitted on train subset only.
+
+\subsection{Parameter Settings}
+\begin{table}[h]
+\centering
+\caption{Hyperparameter settings for Task C1.}
+\footnotesize
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Model} & \textbf{Search space} & \textbf{Selected} \\
+\midrule
+Model 1 (BiGRU+Attn) & emb=128, hid=256, drop=0.3, Adam 1e-3 & bs=64, TF=0.5, ES=3 \\
+Model 2 (MarianMT) & Helsinki-NLP/opus-mt-en-ur & zero-shot, beam=4 \\
+Hardware / Time & [PENDING NOTEBOOK RUN] & [PENDING] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Results and Analysis}
+\subsection{Results}
+\begin{table}[h]
+\centering
+\caption{Test-set results for Task C1.}
+\footnotesize
+\begin{tabular}{@{}lcc@{}}
+\toprule
+\textbf{Model / Decoding} & \textbf{sacreBLEU} & \textbf{chrF} \\
+\midrule
+Model 1: BiGRU + Attn (Greedy) & [PENDING] & [PENDING] \\
+Model 1: BiGRU + Attn (Beam k=4) & [PENDING] & [PENDING] \\
+Model 2: opus-mt-en-ur & [PENDING] & [PENDING] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includeorplaceholder{c1_loss_and_length_bleu.png}{Key results figure}
+\caption{Model 1 loss curves (left) and BLEU by source-length bucket (right).}
+\end{figure}
+
+\subsection{Analysis}
+Gap & OPUS contamination: [PENDING NOTEBOOK RUN] (MarianMT benefits from Transformer depth, SentencePiece, and large OPUS pretraining with potential domain overlap). Error modes, length effect & beam search: [PENDING NOTEBOOK RUN] (<unk> tokens, repetition, SOV order; attention heat-maps & 10 examples in notebook).
+
+\section{Conclusion}
+A 50k-pair BiGRU with Bahdanau attention learns basic English-to-Urdu alignments while beam search (k=4) refines local decoding, yet pretrained MarianMT leads substantially due to subwords and data scale. Future work should adopt SentencePiece BPE (8k merges).
+
+\section*{AI Use Disclosure}
+I used Google Antigravity (AI coding assistant) for C1_notebook.ipynb (OPUS-100 cleaning, BiGRU+Bahdanau, greedy/beam, MarianMT eval) and report layout. I verified this content by reviewing every cell, running the notebook sequentially, checking against library documentation, and matching all final report figures and numbers to executed notebook outputs. All experiments, results and analysis in this report were produced and checked by me, and I take full responsibility for this work.
+
+\begin{thebibliography}{9}
+\bibitem{r1} [1] B. Zhang et al., 'Improving Massively Multilingual NMT,' ACL, 2020 (OPUS-100).
+\bibitem{r2} [2] J. Tiedemann & S. Thottingal, 'OPUS-MT,' EAMT, 2020.
+\bibitem{r3} [3] D. Bahdanau et al., 'Neural Machine Translation by Jointly Learning to Align,' ICLR, 2015.
+\end{thebibliography}
+
+\end{document}

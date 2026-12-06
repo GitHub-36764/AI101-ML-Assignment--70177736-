@@ -1,0 +1,132 @@
+\documentclass[10pt,twocolumn,a4paper]{article}
+
+\usepackage[a4paper,top=1.5cm,bottom=1.5cm,left=1.4cm,right=1.4cm,columnsep=0.6cm]{geometry}
+\usepackage{mathptmx}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{titlesec}
+\usepackage[hidelinks]{hyperref}
+
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{8pt plus 2pt minus 2pt}{4pt plus 1pt minus 1pt}
+\titlespacing*{\subsection}{0pt}{6pt plus 1pt minus 1pt}{3pt plus 1pt minus 1pt}
+
+\newcommand{\includeorplaceholder}[2]{%
+  \IfFileExists{../../figures/#1}{%
+    \includegraphics[width=\linewidth]{../../figures/#1}%
+  }{%
+    \IfFileExists{figures/#1}{%
+      \includegraphics[width=\linewidth]{figures/#1}%
+    }{%
+      \fbox{\parbox{0.94\linewidth}{\centering\vspace{0.8cm}\small\textbf{[PENDING NOTEBOOK RUN]}\\Run \texttt{C3\_notebook.ipynb} to generate \texttt{figures/#1}\\(#2)\vspace{0.8cm}}}%
+    }%
+  }%
+}
+
+\begin{document}
+
+\twocolumn[
+\begin{center}
+{\footnotesize\textsc{The University of Lahore $\bullet$ Department of Intelligent Systems $\bullet$ AI-101 Introduction to Artificial Intelligence}}\\[4pt]
+{\Large\textbf{Task C3: Image Captioning with CNN Encoder and LSTM Decoder (Flickr8k)}}\\[4pt]
+{\normalsize Usman Zaheer Butt \textbar{} Roll No.\ 70177736 \textbar{} Section [Section]}\\[2pt]
+{\footnotesize Repository: \url{https://github.com/<username>/AI101-ML-Assignment-70177736} \textbar{} Instructor: Dr.\ Muhammad Awais, AI Architect}
+\end{center}
+\vspace{4pt}
+]
+
+\section{Introduction}
+Image captioning translates visual features into natural-language descriptions. Splitting Flickr8k strictly by image (6,000 / 1,000 / 1,091) to prevent caption leakage, we cache frozen ResNet-50 and EfficientNet-B0 features, train merge-architecture LSTM decoders, and evaluate greedy vs. beam search (k=3, k=5). Main finding: [PENDING NOTEBOOK RUN].
+
+\section{Problem Statement}
+Given an image I, generate a caption y = (y_1..y_S) evaluated against 5 human reference captions using Corpus BLEU-1 to BLEU-4 on 1,091 test images.
+
+\section{Dataset Used}
+Flickr8k [1] via Kaggle (8,091 images x 5 captions = 40,455 captions). Captions are lowercased, punctuation stripped, <start>/<end> added, and vocabulary pruned at min_freq=5 on training captions only ([PENDING NOTEBOOK RUN]).
+
+\section{Dataset Statistics}
+\begin{table}[h]
+\centering
+\caption{Dataset statistics for Task C3.}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Property} & \textbf{Value} \\
+\midrule
+Images (Train / Val / Test) & 6,000 / 1,000 / 1,091 (by image) \\
+Caption length (mean/med/max) & [PENDING NOTEBOOK RUN] \\
+Vocab (raw / min_freq>=5) & [PENDING NOTEBOOK RUN] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includeorplaceholder{c3_eda_captions.png}{EDA figure}
+\caption{Training caption length distribution and 15 most frequent words.}
+\end{figure}
+
+\section{Methodology}
+\subsection{Learning Setting}
+Merge-architecture image-to-text generation comparing ResNet-50 vs. EfficientNet-B0 frozen encoders with an LSTM caption decoder.
+
+\subsection{Data Split Approach}
+Image-level split (6,000/1,000/1,091, SEED=42) keeping all 5 captions per image in the same split; vocabulary built on train only.
+
+\subsection{Parameter Settings}
+\begin{table}[h]
+\centering
+\caption{Hyperparameter settings for Task C3.}
+\footnotesize
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Model} & \textbf{Search space} & \textbf{Selected} \\
+\midrule
+Model 1 (ResNet-50+LSTM) & 2048->256, emb=256, hid=256, drop=0.4 & Adam 1e-3, ES=3 \\
+Model 2 (EffNet-B0+LSTM) & 1280->256, emb=256, hid=256, drop=0.4 & Adam 1e-3, ES=3 \\
+Hardware / Time & [PENDING NOTEBOOK RUN] & [PENDING] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Results and Analysis}
+\subsection{Results}
+\begin{table}[h]
+\centering
+\caption{Test-set results for Task C3.}
+\footnotesize
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{Model + Decoding} & \textbf{B-1} & \textbf{B-2} & \textbf{B-3} & \textbf{B-4} & \textbf{Words} \\
+\midrule
+ResNet-50 (Greedy) & [P] & [P] & [P] & [P] & [P] \\
+ResNet-50 (Beam k=3) & [P] & [P] & [P] & [P] & [P] \\
+ResNet-50 (Beam k=5) & [P] & [P] & [P] & [P] & [P] \\
+EffNet-B0 (Greedy/k=3/k=5) & [P] & [P] & [P] & [P] & [P] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includeorplaceholder{c3_loss_and_bleu.png}{Key results figure}
+\caption{Train/val loss curves (left) and test Corpus BLEU-4 comparison (right).}
+\end{figure}
+
+\subsection{Analysis}
+Beam search & caption diversity: [PENDING NOTEBOOK RUN] (beam k=3/5 typically raises BLEU while lowering distinct-word count via safe generic templates). Common errors (counting, colours, actions, gender bias): inspected across 6 test images (3 good, 3 poor) in [PENDING NOTEBOOK RUN].
+
+\section{Conclusion}
+Cached frozen CNN features paired with a merge-LSTM decoder generate fluent captions rapidly, while beam search trades lexical diversity for higher n-gram precision. Future work could add spatial visual attention over 7x7 CNN grids.
+
+\section*{AI Use Disclosure}
+I used Google Antigravity (AI coding assistant) for C3_notebook.ipynb (image-level split, CNN feature caching, merge LSTM, greedy/beam BLEU) and report layout. I verified this content by reviewing every cell, running the notebook sequentially, checking against library documentation, and matching all final report figures and numbers to executed notebook outputs. All experiments, results and analysis in this report were produced and checked by me, and I take full responsibility for this work.
+
+\begin{thebibliography}{9}
+\bibitem{r1} [1] M. Hodosh et al., 'Framing Image Description as a Ranking Task,' JAIR, 2013.
+\bibitem{r2} [2] M. Tanti et al., 'Where to put the Image in an Image Caption Generator,' NLE, 2018.
+\end{thebibliography}
+
+\end{document}

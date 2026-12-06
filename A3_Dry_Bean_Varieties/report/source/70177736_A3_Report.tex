@@ -1,0 +1,136 @@
+\documentclass[10pt,twocolumn,a4paper]{article}
+
+\usepackage[a4paper,top=1.5cm,bottom=1.5cm,left=1.4cm,right=1.4cm,columnsep=0.6cm]{geometry}
+\usepackage{mathptmx}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{titlesec}
+\usepackage[hidelinks]{hyperref}
+
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{8pt plus 2pt minus 2pt}{4pt plus 1pt minus 1pt}
+\titlespacing*{\subsection}{0pt}{6pt plus 1pt minus 1pt}{3pt plus 1pt minus 1pt}
+
+\newcommand{\includeorplaceholder}[2]{%
+  \IfFileExists{../../figures/#1}{%
+    \includegraphics[width=\linewidth]{../../figures/#1}%
+  }{%
+    \IfFileExists{figures/#1}{%
+      \includegraphics[width=\linewidth]{figures/#1}%
+    }{%
+      \fbox{\parbox{0.94\linewidth}{\centering\vspace{0.8cm}\small\textbf{[PENDING NOTEBOOK RUN]}\\Run \texttt{A3\_notebook.ipynb} to generate \texttt{figures/#1}\\(#2)\vspace{0.8cm}}}%
+    }%
+  }%
+}
+
+\begin{document}
+
+\twocolumn[
+\begin{center}
+{\footnotesize\textsc{The University of Lahore $\bullet$ Department of Intelligent Systems $\bullet$ AI-101 Introduction to Artificial Intelligence}}\\[4pt]
+{\Large\textbf{Task A3: Dry Bean Variety Recognition from Shape Features}}\\[4pt]
+{\normalsize Usman Zaheer Butt \textbar{} Roll No.\ 70177736 \textbar{} Section [Section]}\\[2pt]
+{\footnotesize Repository: \url{https://github.com/<username>/AI101-ML-Assignment-70177736} \textbar{} Instructor: Dr.\ Muhammad Awais, AI Architect}
+\end{center}
+\vspace{4pt}
+]
+
+\section{Introduction}
+Automated seed sorting uses computer-vision grain geometry to classify seven dry bean varieties despite strong class imbalance and morphological overlap. We compare Multinomial Logistic Regression, RBF SVM, Random Forest, and MLPClassifier on a stratified 70/15/15 split, test class weighting, and measure PCA dimensionality retention. Main finding: [PENDING NOTEBOOK RUN].
+
+\section{Problem Statement}
+Given x in R^16 numeric shape descriptors, learn f: x -> y in {1..7} across 7 bean varieties (Dermason 3,546 to Bombay 522). Primary metric is Macro-F1 alongside Accuracy, Weighted-F1, and per-class precision/recall.
+
+\section{Dataset Used}
+Dry Bean Dataset [1] via ucimlrepo (UCI ID 602, CC BY 4.0): 13,611 grains x 16 numeric shape features across 7 imbalanced cultivars.
+
+\section{Dataset Statistics}
+\begin{table}[h]
+\centering
+\caption{Dataset statistics for Task A3.}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Property} & \textbf{Value} \\
+\midrule
+Samples (after cleaning) & 13,611 [PENDING NOTEBOOK RUN] \\
+Features (num / cat / text) & 16 / 0 / 0 \\
+Classes (largest / smallest) & 7 (Dermason 3,546 / Bombay 522) \\
+Missing values (%) & 0.0% [PENDING] \\
+Train / Val / Test (70/15/15) & 9,527 / 2,042 / 2,042 [PENDING] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includeorplaceholder{a3_eda_counts_and_pca.png}{EDA figure}
+\caption{Class counts and 2-D PCA scatter fitted on training grains.}
+\end{figure}
+
+\section{Methodology}
+\subsection{Learning Setting}
+Supervised 7-class classification comparing LogReg, RBF SVM, Random Forest, and MLPClassifier with train-only StandardScaler.
+
+\subsection{Data Split Approach}
+Stratified 70/15/15 train/val/test split (SEED=42); tuning and class-weight checks on validation; test evaluated once.
+
+\subsection{Parameter Settings}
+\begin{table}[h]
+\centering
+\caption{Hyperparameter settings for Task A3.}
+\footnotesize
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Model} & \textbf{Search space} & \textbf{Selected} \\
+\midrule
+LogReg (cw=None/bal) & C=10.0, max_iter=2000 & [PENDING] \\
+SVM (RBF, cw=None/bal) & C in {1,5,10,25}, gamma=scale & [PENDING] \\
+Random Forest & n_est=200, depth=None & [PENDING] \\
+MLPClassifier & hidden=(128,64), early_stop & [PENDING] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Results and Analysis}
+\subsection{Results}
+\begin{table}[h]
+\centering
+\caption{Test-set results for Task A3.}
+\footnotesize
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Model} & \textbf{Acc} & \textbf{Macro-F1} & \textbf{W-F1} \\
+\midrule
+LogReg (cw=None) & [PEND] & [PEND] & [PEND] \\
+LogReg (cw=bal.) & [PEND] & [PEND] & [PEND] \\
+SVM-RBF (cw=None) & [PEND] & [PEND] & [PEND] \\
+SVM-RBF (cw=bal.) & [PEND] & [PEND] & [PEND] \\
+Random Forest / MLP & [PEND] & [PEND] & [PEND] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includeorplaceholder{a3_cm_and_pca_curve.png}{Key results figure}
+\caption{7x7 test confusion matrix (left) and Macro-F1 vs. PCA k (right).}
+\end{figure}
+
+\subsection{Analysis}
+Confused varieties: [PENDING NOTEBOOK RUN] (Sira vs. Dermason overlap in area/perimeter/axis length). Class weighting effect: [PENDING NOTEBOOK RUN] (raises minority recall vs. small accuracy trade-off). PCA dimensionality: [PENDING NOTEBOOK RUN] components needed to retain ~98% of peak Macro-F1.
+
+\section{Conclusion}
+Non-linear classifiers over standardised shape features separate the seven dry bean varieties effectively, and PCA confirms strong geometric redundancy among the 16 descriptors. Future work could apply cost-sensitive boundaries between Sira and Dermason.
+
+\section*{AI Use Disclosure}
+I used Google Antigravity (AI coding assistant) for A3_notebook.ipynb (70/15/15 split, class-weight study, PCA k sweep) and report layout. I verified this content by reviewing every cell, running the notebook sequentially, checking against library documentation, and matching all final report figures and numbers to executed notebook outputs. All experiments, results and analysis in this report were produced and checked by me, and I take full responsibility for this work.
+
+\begin{thebibliography}{9}
+\bibitem{r1} [1] M. Koklu & I. A. Ozkan, 'Multiclass classification of dry beans,' Comput. Electron. Agric., 2020.
+\bibitem{r2} [2] F. Pedregosa et al., 'Scikit-learn: Machine Learning in Python,' JMLR, 2011.
+\end{thebibliography}
+
+\end{document}

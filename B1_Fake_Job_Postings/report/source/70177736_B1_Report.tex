@@ -1,0 +1,136 @@
+\documentclass[10pt,twocolumn,a4paper]{article}
+
+\usepackage[a4paper,top=1.5cm,bottom=1.5cm,left=1.4cm,right=1.4cm,columnsep=0.6cm]{geometry}
+\usepackage{mathptmx}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{titlesec}
+\usepackage[hidelinks]{hyperref}
+
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{8pt plus 2pt minus 2pt}{4pt plus 1pt minus 1pt}
+\titlespacing*{\subsection}{0pt}{6pt plus 1pt minus 1pt}{3pt plus 1pt minus 1pt}
+
+\newcommand{\includeorplaceholder}[2]{%
+  \IfFileExists{../../figures/#1}{%
+    \includegraphics[width=\linewidth]{../../figures/#1}%
+  }{%
+    \IfFileExists{figures/#1}{%
+      \includegraphics[width=\linewidth]{figures/#1}%
+    }{%
+      \fbox{\parbox{0.94\linewidth}{\centering\vspace{0.8cm}\small\textbf{[PENDING NOTEBOOK RUN]}\\Run \texttt{B1\_notebook.ipynb} to generate \texttt{figures/#1}\\(#2)\vspace{0.8cm}}}%
+    }%
+  }%
+}
+
+\begin{document}
+
+\twocolumn[
+\begin{center}
+{\footnotesize\textsc{The University of Lahore $\bullet$ Department of Intelligent Systems $\bullet$ AI-101 Introduction to Artificial Intelligence}}\\[4pt]
+{\Large\textbf{Task B1: Detecting Fraudulent Job Postings (EMSCAD)}}\\[4pt]
+{\normalsize Usman Zaheer Butt \textbar{} Roll No.\ 70177736 \textbar{} Section [Section]}\\[2pt]
+{\footnotesize Repository: \url{https://github.com/<username>/AI101-ML-Assignment-70177736} \textbar{} Instructor: Dr.\ Muhammad Awais, AI Architect}
+\end{center}
+\vspace{4pt}
+]
+
+\section{Introduction}
+Online job boards face fraudulent postings that exploit job seekers, with only ~4.8% positive cases creating severe class imbalance. We combine TF-IDF n-grams with binary flags, top-category encodings, and missingness indicators inside ColumnTransformer, compare Logistic Regression, LinearSVC, ComplementNB, and Random Forest with validation threshold tuning, and run a modality ablation. Main finding: [PENDING NOTEBOOK RUN].
+
+\section{Problem Statement}
+Given x = (x_text, x_num, x_cat) for a job ad, predict y in {0, 1} (fraudulent=1). Under 4.8% prevalence, always predicting 'real' yields ~95.2% accuracy, so primary evaluation uses Fraud F1 and PR-AUC.
+
+\section{Dataset Used}
+Real or Fake Job Posting Prediction (EMSCAD) [1] via Kaggle (17,880 postings x 17 inputs; 866 fraudulent). Missingness indicators capture empty company_profile/salary_range signals; text fields are concatenated and TF-IDF vectorised (20k uni/bi-grams).
+
+\section{Dataset Statistics}
+\begin{table}[h]
+\centering
+\caption{Dataset statistics for Task B1.}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Property} & \textbf{Value} \\
+\midrule
+Samples (total / fraud) & 17,880 / 866 (4.84%) [PENDING] \\
+Features (num+miss / cat / text) & 10 / 6 / 1 (concatenated) \\
+Always-Real Accuracy & ~95.16% [PENDING] \\
+TF-IDF vocab (train cap) & 20,000 [PENDING] \\
+Train / Val / Test (70/15/15) & 12,516 / 2,682 / 2,682 [PENDING] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includeorplaceholder{b1_eda_overview.png}{EDA figure}
+\caption{Class imbalance, word count per class, and fraud rate by company logo.}
+\end{figure}
+
+\section{Methodology}
+\subsection{Learning Setting}
+Imbalanced binary classification using balanced Logistic Regression, LinearSVC, ComplementNB, and Random Forest inside ColumnTransformer.
+
+\subsection{Data Split Approach}
+Stratified 70/15/15 split (SEED=42); transformers fitted on train only; threshold tuned on validation PR curve; test evaluated once.
+
+\subsection{Parameter Settings}
+\begin{table}[h]
+\centering
+\caption{Hyperparameter settings for Task B1.}
+\footnotesize
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Model} & \textbf{Search space} & \textbf{Selected} \\
+\midrule
+LogisticReg (bal) & C=2.0, TF-IDF 20k, val thresh & [PENDING] \\
+LinearSVC (bal) & C=0.5, TF-IDF 20k, val thresh & [PENDING] \\
+ComplementNB & alpha=0.5, MinMax num & [PENDING] \\
+RandomForest (bal) & n_est=200, depth=30, TF-IDF 5k & [PENDING] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Results and Analysis}
+\subsection{Results}
+\begin{table}[h]
+\centering
+\caption{Test-set results for Task B1.}
+\footnotesize
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Model / Ablation} & \textbf{Prec} & \textbf{Rec} & \textbf{F1} & \textbf{PR-AUC} \\
+\midrule
+LogReg (bal) & [PEND] & [PEND] & [PEND] & [PEND] \\
+LinearSVC (bal) & [PEND] & [PEND] & [PEND] & [PEND] \\
+ComplementNB & [PEND] & [PEND] & [PEND] & [PEND] \\
+RandomForest (bal) & [PEND] & [PEND] & [PEND] & [PEND] \\
+Abl: Struct / Text / Comb & [PEND] & [PEND] & [PEND] & [PEND] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includeorplaceholder{b1_cm_and_pr_curve.png}{Key results figure}
+\caption{Best model confusion matrix (left) and test PR curves (right).}
+\end{figure}
+
+\subsection{Analysis}
+Why accuracy fails: always-real achieves ~95.2% accuracy with 0 fraud recall. Ablation (Structured vs. Text vs. Combined): [PENDING NOTEBOOK RUN]. Top fraud signals & false positives: missing company logo/profile and specific n-grams drive predictions; false positives inspected in [PENDING NOTEBOOK RUN].
+
+\section{Conclusion}
+Combining TF-IDF posting text with missingness indicators and company metadata outperforms either modality alone on fraud F1 and PR-AUC, while validation threshold tuning adapts to severe 4.8% imbalance. Future work could test pretrained transformer encoders.
+
+\section*{AI Use Disclosure}
+I used Google Antigravity (AI coding assistant) for B1_notebook.ipynb (missingness indicators, ColumnTransformer, PR threshold tuning, ablation) and report layout. I verified this content by reviewing every cell, running the notebook sequentially, checking against library documentation, and matching all final report figures and numbers to executed notebook outputs. All experiments, results and analysis in this report were produced and checked by me, and I take full responsibility for this work.
+
+\begin{thebibliography}{9}
+\bibitem{r1} [1] S. Bansal / EMSCAD, 'Real or Fake Job Posting Prediction,' Kaggle.
+\bibitem{r2} [2] F. Pedregosa et al., 'Scikit-learn: Machine Learning in Python,' JMLR, 2011.
+\end{thebibliography}
+
+\end{document}

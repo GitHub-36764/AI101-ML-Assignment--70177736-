@@ -1,0 +1,47 @@
+# Datasets (keep data/README.md tracked in git)
+**/data/*
+!**/data/README.md
+data/*
+!data/README.md
+
+# Large model checkpoints / serialized weights (> 50 MB policy)
+*.pt
+*.pth
+*.h5
+*.pkl
+*.joblib
+*.bin
+*.safetensors
+*.onnx
+*.model
+*.vocab
+checkpoints/
+
+# Python virtual environments and caches
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
+
+# LaTeX intermediate build artifacts
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.bbl
+*.blg
+
+# OS / IDE artifacts
+.DS_Store
+Thumbs.db
+
+# Note: Do NOT commit any file larger than 50 MB to GitHub.
+# Before pushing, you can verify with:
+#   find . -type f -size +50M   (Linux/macOS/Git Bash)

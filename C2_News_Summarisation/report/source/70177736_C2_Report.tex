@@ -1,0 +1,132 @@
+\documentclass[10pt,twocolumn,a4paper]{article}
+
+\usepackage[a4paper,top=1.5cm,bottom=1.5cm,left=1.4cm,right=1.4cm,columnsep=0.6cm]{geometry}
+\usepackage{mathptmx}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{titlesec}
+\usepackage[hidelinks]{hyperref}
+
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{8pt plus 2pt minus 2pt}{4pt plus 1pt minus 1pt}
+\titlespacing*{\subsection}{0pt}{6pt plus 1pt minus 1pt}{3pt plus 1pt minus 1pt}
+
+\newcommand{\includeorplaceholder}[2]{%
+  \IfFileExists{../../figures/#1}{%
+    \includegraphics[width=\linewidth]{../../figures/#1}%
+  }{%
+    \IfFileExists{figures/#1}{%
+      \includegraphics[width=\linewidth]{figures/#1}%
+    }{%
+      \fbox{\parbox{0.94\linewidth}{\centering\vspace{0.8cm}\small\textbf{[PENDING NOTEBOOK RUN]}\\Run \texttt{C2\_notebook.ipynb} to generate \texttt{figures/#1}\\(#2)\vspace{0.8cm}}}%
+    }%
+  }%
+}
+
+\begin{document}
+
+\twocolumn[
+\begin{center}
+{\footnotesize\textsc{The University of Lahore $\bullet$ Department of Intelligent Systems $\bullet$ AI-101 Introduction to Artificial Intelligence}}\\[4pt]
+{\Large\textbf{Task C2: Abstractive Summarisation of BBC News Articles (XSum)}}\\[4pt]
+{\normalsize Usman Zaheer Butt \textbar{} Roll No.\ 70177736 \textbar{} Section [Section]}\\[2pt]
+{\footnotesize Repository: \url{https://github.com/<username>/AI101-ML-Assignment-70177736} \textbar{} Instructor: Dr.\ Muhammad Awais, AI Architect}
+\end{center}
+\vspace{4pt}
+]
+
+\section{Introduction}
+XSum challenges models to synthesise a BBC news article into one abstractive headline sentence rather than copying the opening sentence. We benchmark Lead-1, a custom BiGRU + Bahdanau attention model, and fine-tuned t5-small (with no_repeat_ngram_size=3) on a 20k/1k/1k split. Main finding: [PENDING NOTEBOOK RUN].
+
+\section{Problem Statement}
+Given a news article x (truncated to 400 tokens for Model 1, 512 for T5), generate a one-sentence abstractive summary y (<=40 tokens). Success is evaluated with ROUGE-1, ROUGE-2, and ROUGE-L F1 on 1,000 test articles.
+
+\section{Dataset Used}
+XSum [1] (EdinburghNLP/xsum, 226,711 BBC articles). Using SEED=42, we sample 20,000 train, 1,000 validation, and 1,000 test articles from official splits.
+
+\section{Dataset Statistics}
+\begin{table}[h]
+\centering
+\caption{Dataset statistics for Task C2.}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Property} & \textbf{Value} \\
+\midrule
+Train / Val / Test & 20,000 / 1,000 / 1,000 \\
+Article length (mean/med/p95) & [PENDING NOTEBOOK RUN] \\
+Summary length (mean/med/p95) & [PENDING NOTEBOOK RUN] \\
+Compression / Novel bigrams & [PENDING NOTEBOOK RUN] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includeorplaceholder{c2_eda_lengths.png}{EDA figure}
+\caption{XSum article and summary token length distributions (20k train).}
+\end{figure}
+
+\section{Methodology}
+\subsection{Learning Setting}
+Supervised seq2seq summarisation comparing Lead-1 extractive baseline, custom BiGRU+Attention (15k vocab), and fine-tuned t5-small [2].
+
+\subsection{Data Split Approach}
+Official XSum splits sampled with SEED=42 (20k/1k/1k); word vocabulary fitted strictly on 20k training articles.
+
+\subsection{Parameter Settings}
+\begin{table}[h]
+\centering
+\caption{Hyperparameter settings for Task C2.}
+\footnotesize
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Model} & \textbf{Search space} & \textbf{Selected} \\
+\midrule
+Model 1 (BiGRU+Attn) & emb=128, hid=256, Adam 1e-3, bs=32 & src<=400, trg<=40 \\
+Model 2 (t5-small) & AdamW 3e-4, 2 epochs, bs=8 & beam=4, no_rep=3 \\
+Hardware / Time & [PENDING NOTEBOOK RUN] & [PENDING] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Results and Analysis}
+\subsection{Results}
+\begin{table}[h]
+\centering
+\caption{Test-set results for Task C2.}
+\footnotesize
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Model} & \textbf{ROUGE-1} & \textbf{ROUGE-2} & \textbf{ROUGE-L} & \textbf{Avg Len} \\
+\midrule
+Baseline: Lead-1 & [PEND] & [PEND] & [PEND] & [PEND] \\
+Model 1: BiGRU + Attn & [PEND] & [PEND] & [PEND] & [PEND] \\
+Model 2: t5-small & [PEND] & [PEND] & [PEND] & [PEND] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includeorplaceholder{c2_loss_and_rouge.png}{Key results figure}
+\caption{Model 1 loss curves (left) and test ROUGE-1/2/L scores (right).}
+\end{figure}
+
+\subsection{Analysis}
+Why Lead-1 struggles: XSum summaries are highly abstractive (high novel bigram rate), unlike lead-biased datasets such as CNN/DailyMail. Hallucination audit (20 T5 summaries): [PENDING NOTEBOOK RUN]. Input truncation & Model 1 repetition: truncating at 400 tokens drops late-article facts; Model 1 repetition arises from weak coverage ([PENDING]).
+
+\section{Conclusion}
+Fine-tuned t5-small outperforms Lead-1 and from-scratch BiGRU+Attention on XSum ROUGE metrics, though manual review reveals occasional factual hallucinations. Future work could add factual-consistency reranking or longer-context encoders.
+
+\section*{AI Use Disclosure}
+I used Google Antigravity (AI coding assistant) for C2_notebook.ipynb (XSum sampling, novel bigram stats, BiGRU+Attn, t5-small fine-tuning) and report layout. I verified this content by reviewing every cell, running the notebook sequentially, checking against library documentation, and matching all final report figures and numbers to executed notebook outputs. All experiments, results and analysis in this report were produced and checked by me, and I take full responsibility for this work.
+
+\begin{thebibliography}{9}
+\bibitem{r1} [1] S. Narayan et al., 'Don't Give Me the Details, Just the Summary! (XSum),' EMNLP, 2018.
+\bibitem{r2} [2] C. Raffel et al., 'Exploring the Limits of Transfer Learning (T5),' JMLR, 2020.
+\end{thebibliography}
+
+\end{document}

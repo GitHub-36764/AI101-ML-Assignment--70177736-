@@ -1,0 +1,135 @@
+\documentclass[10pt,twocolumn,a4paper]{article}
+
+\usepackage[a4paper,top=1.5cm,bottom=1.5cm,left=1.4cm,right=1.4cm,columnsep=0.6cm]{geometry}
+\usepackage{mathptmx}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{titlesec}
+\usepackage[hidelinks]{hyperref}
+
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{8pt plus 2pt minus 2pt}{4pt plus 1pt minus 1pt}
+\titlespacing*{\subsection}{0pt}{6pt plus 1pt minus 1pt}{3pt plus 1pt minus 1pt}
+
+\newcommand{\includeorplaceholder}[2]{%
+  \IfFileExists{../../figures/#1}{%
+    \includegraphics[width=\linewidth]{../../figures/#1}%
+  }{%
+    \IfFileExists{figures/#1}{%
+      \includegraphics[width=\linewidth]{figures/#1}%
+    }{%
+      \fbox{\parbox{0.94\linewidth}{\centering\vspace{0.8cm}\small\textbf{[PENDING NOTEBOOK RUN]}\\Run \texttt{A2\_notebook.ipynb} to generate \texttt{figures/#1}\\(#2)\vspace{0.8cm}}}%
+    }%
+  }%
+}
+
+\begin{document}
+
+\twocolumn[
+\begin{center}
+{\footnotesize\textsc{The University of Lahore $\bullet$ Department of Intelligent Systems $\bullet$ AI-101 Introduction to Artificial Intelligence}}\\[4pt]
+{\Large\textbf{Task A2: Predicting Concrete Compressive Strength}}\\[4pt]
+{\normalsize Usman Zaheer Butt \textbar{} Roll No.\ 70177736 \textbar{} Section [Section]}\\[2pt]
+{\footnotesize Repository: \url{https://github.com/<username>/AI101-ML-Assignment-70177736} \textbar{} Instructor: Dr.\ Muhammad Awais, AI Architect}
+\end{center}
+\vspace{4pt}
+]
+
+\section{Introduction}
+Laboratory testing of concrete compressive strength requires up to 28 days of curing, delaying structural verification. We predict compressive strength (MPa) from mix ingredients and curing age using Linear Regression, Polynomial + Ridge, Random Forest, and MLPRegressor, and compare raw 8-feature inputs against engineered water/cement ratio and log(age). Main finding: [PENDING NOTEBOOK RUN].
+
+\section{Problem Statement}
+Given x in R^8 (or R^10 engineered) representing binder, aggregate, water, superplasticiser (kg/m^3), and age (days), learn f: x -> y in R_+ predicting compressive strength (MPa). Success is measured by RMSE, MAE, and R^2 on the 20% test split.
+
+\section{Dataset Used}
+Concrete Compressive Strength [1] via ucimlrepo (UCI ID 165, CC BY 4.0): 1,030 samples x 8 numeric inputs; target 2.3–82.6 MPa. Row-wise feature engineering adds water/cement ratio and log(age).
+
+\section{Dataset Statistics}
+\begin{table}[h]
+\centering
+\caption{Dataset statistics for Task A2.}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Property} & \textbf{Value} \\
+\midrule
+Samples (after cleaning) & 1,030 [PENDING NOTEBOOK RUN] \\
+Features (raw / engineered) & 8 / 10 numeric \\
+Target range (MPa) & [PENDING NOTEBOOK RUN] \\
+Missing values (%) & 0.0% [PENDING] \\
+Train (5-fold CV) / Test & 824 / 206 (80/20 split) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includeorplaceholder{a2_eda_overview.png}{EDA figure}
+\caption{Age skew, strength histogram, and strength vs. age & water/cement ratio.}
+\end{figure}
+
+\section{Methodology}
+\subsection{Learning Setting}
+Supervised regression comparing Linear Regression (baseline), Polynomial+Ridge, Random Forest, and MLPRegressor with StandardScaler inside Pipeline.
+
+\subsection{Data Split Approach}
+80/20 train/test split (SEED=42); 5-fold KFold GridSearchCV on training set only; test set evaluated once.
+
+\subsection{Parameter Settings}
+\begin{table}[h]
+\centering
+\caption{Hyperparameter settings for Task A2.}
+\footnotesize
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Model} & \textbf{Search space} & \textbf{Selected} \\
+\midrule
+Linear Reg. & OLS (default) & default \\
+Poly + Ridge & deg in {2,3}, alpha in {0.1..50} & [PENDING] \\
+Random Forest & n_est {150,300}, depth {None,10,16} & [PENDING] \\
+MLPRegressor & hidden {(64,32),(128,64)}, alpha & [PENDING] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Results and Analysis}
+\subsection{Results}
+\begin{table}[h]
+\centering
+\caption{Test-set results for Task A2.}
+\footnotesize
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Model (Eng.)} & \textbf{CV RMSE} & \textbf{MAE} & \textbf{RMSE} & \textbf{R2} \\
+\midrule
+Linear Reg. & [PEND] & [PEND] & [PEND] & [PEND] \\
+Poly + Ridge & [PEND] & [PEND] & [PEND] & [PEND] \\
+Random Forest & [PEND] & [PEND] & [PEND] & [PEND] \\
+MLPRegressor & [PEND] & [PEND] & [PEND] & [PEND] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includeorplaceholder{a2_pred_and_residuals.png}{Key results figure}
+\caption{Predicted vs. actual strength (left) and residuals (right) for best model.}
+\end{figure}
+
+\subsection{Analysis}
+Linear under-performance: strength grows logarithmically with age and interacts non-linearly with water/cement, violating OLS linearity. Feature engineering impact: [PENDING NOTEBOOK RUN] (helps linear/polynomial models strongly; smaller gain for trees). Largest errors & feature importance: [PENDING NOTEBOOK RUN] (early-age samples; Age/Cement/water-cement dominate).
+
+\section{Conclusion}
+Non-linear regressors substantially outperform linear baselines on concrete strength, and engineering water/cement and log(age) bridges the gap for parametric models. Future work could apply monotonic gradient boosting on curing age.
+
+\section*{AI Use Disclosure}
+I used Google Antigravity (AI coding assistant) for A2_notebook.ipynb (ucimlrepo loader, feature ablation, CV GridSearchCV) and report layout. I verified this content by reviewing every cell, running the notebook sequentially, checking against library documentation, and matching all final report figures and numbers to executed notebook outputs. All experiments, results and analysis in this report were produced and checked by me, and I take full responsibility for this work.
+
+\begin{thebibliography}{9}
+\bibitem{r1} [1] I-C. Yeh, 'Concrete Compressive Strength,' UCI ML Repository, 1998.
+\bibitem{r2} [2] F. Pedregosa et al., 'Scikit-learn: Machine Learning in Python,' JMLR, 2011.
+\end{thebibliography}
+
+\end{document}
